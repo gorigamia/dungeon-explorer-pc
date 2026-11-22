@@ -1,4 +1,5 @@
 #include "machine.hpp"
+#include "../de_portable.h"
 #include "bios_ram.hpp"
 #include "disc_image.hpp"
 #include "bram_store.hpp"
@@ -14,14 +15,14 @@ namespace ram_code {
 namespace cd_code {
 #include "cd-translated.hpp"
 }
-#define API extern "C" __declspec(dllexport)
+#define API extern "C" DE_EXPORT
 struct FrameInfo {uint32_t width,height;uint64_t frames,clocks,instructions;uint32_t audio_count;};
 struct Session {std::unique_ptr<de::DiscImage> disc;std::unique_ptr<de::BramStore> backup;de::Machine machine;de::Cpu cpu;std::string error;bool stopped=false;};
 static thread_local std::string create_error;
-API Session* de_runtime_open(const wchar_t* disc_path,const wchar_t* bios_path,const wchar_t* backup_path){
+API Session* de_runtime_open(const de_path_char* disc_path,const de_path_char* bios_path,const de_path_char* backup_path){
  try{
   auto session=std::make_unique<Session>();auto& m=session->machine;
-  std::ifstream input(std::filesystem::path(bios_path),std::ios::binary);if(!input)throw std::runtime_error("Cannot open System Card BIOS");
+  std::ifstream input(de_path_of(bios_path),std::ios::binary);if(!input)throw std::runtime_error("Cannot open System Card BIOS");
   m.rom.assign(std::istreambuf_iterator<char>(input),{});
   if(m.rom.size()!=bios::expected_size||de::fingerprint(m.rom)!=bios::expected_fingerprint)throw std::runtime_error("This native build requires Super System Card 3.0 USA");
   session->disc=std::make_unique<de::DiscImage>(disc_path);
@@ -35,9 +36,9 @@ API Session* de_runtime_open(const wchar_t* disc_path,const wchar_t* bios_path,c
  }catch(const std::exception& e){create_error=e.what();return nullptr;}
 }
 API const char* de_runtime_error(Session* session){return session?session->error.c_str():create_error.c_str();}
-API int de_runtime_dump(Session* session,const wchar_t* prefix){
+API int de_runtime_dump(Session* session,const de_path_char* prefix){
  if(!session||!prefix)return -1;
-  try{std::filesystem::path path(prefix);auto write=[&](const wchar_t* suffix,const auto& bytes){auto output=path;output+=suffix;std::ofstream stream(output,std::ios::binary);stream.write(reinterpret_cast<const char*>(bytes.data()),bytes.size()*sizeof(*bytes.data()));if(!stream)throw std::runtime_error("Cannot write diagnostic snapshot");};auto& m=session->machine;write(L"-wram.bin",m.ram);write(L"-cdram.bin",m.cd_ram);write(L"-vram.bin",m.video.vram);write(L"-palette.bin",m.video.palette);auto state_path=path;state_path+=L"-state.txt";std::ofstream state(state_path);state<<"pc="<<session->cpu.pc<<" last_pc="<<session->cpu.last_pc<<" instructions="<<session->cpu.instructions<<" frames="<<m.video.frames<<"\n";state<<"vram_writes="<<m.video.vram_writes<<" palette_writes="<<m.video.palette_writes<<"\n";return 0;}catch(...){return -1;}
+  try{std::filesystem::path path(prefix);auto write=[&](const de_path_char* suffix,const auto& bytes){auto output=path;output+=suffix;std::ofstream stream(output,std::ios::binary);stream.write(reinterpret_cast<const char*>(bytes.data()),bytes.size()*sizeof(*bytes.data()));if(!stream)throw std::runtime_error("Cannot write diagnostic snapshot");};auto& m=session->machine;write(DE_LITERAL("-wram.bin"),m.ram);write(DE_LITERAL("-cdram.bin"),m.cd_ram);write(DE_LITERAL("-vram.bin"),m.video.vram);write(DE_LITERAL("-palette.bin"),m.video.palette);auto state_path=path;state_path+=DE_LITERAL("-state.txt");std::ofstream state(state_path);state<<"pc="<<session->cpu.pc<<" last_pc="<<session->cpu.last_pc<<" instructions="<<session->cpu.instructions<<" frames="<<m.video.frames<<"\n";state<<"vram_writes="<<m.video.vram_writes<<" palette_writes="<<m.video.palette_writes<<"\n";return 0;}catch(...){return -1;}
 }
 API void de_runtime_close(Session* session){if(session){try{session->backup->flush(session->machine.drive);}catch(...){}delete session;}}
 API int de_runtime_frame(Session* session,const uint8_t* input,uint32_t* pixels,uint32_t capacity,int16_t* audio,uint32_t audio_capacity,FrameInfo* info){

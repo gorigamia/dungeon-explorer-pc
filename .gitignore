@@ -6,3 +6,5 @@ local/
 *.bin
 *.iso
 *.zip
+*.AppImage
+dist/

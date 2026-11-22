@@ -3,12 +3,21 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
-#include <wchar.h>
+#include "de_portable.h"
 
 // Read-only extraction for reverse engineering. Tracks remain local user data.
+#if DE_WINDOWS
 int wmain(int argc,wchar_t **argv) {
+#else
+int main(int argc,char **argv) {
+#endif
  if(argc!=3){fprintf(stderr,"usage: disc_extract input.chd existing-output-directory\n");return 2;}
- FILE *input=_wfopen(argv[1],L"rb");if(!input){perror("input");return 2;}
+#if DE_WINDOWS
+ FILE *input=_wfopen(argv[1],L"rb");
+#else
+ FILE *input=fopen(argv[1],"rb");
+#endif
+ if(!input){perror("input");return 2;}
  chd_file *disc=NULL;chd_error error=chd_open_file(input,CHD_OPEN_READ,NULL,&disc);
  if(error){fprintf(stderr,"%s\n",chd_error_string(error));fclose(input);return 2;}
  const chd_header *header=chd_get_header(disc);
@@ -24,8 +33,14 @@ int wmain(int argc,wchar_t **argv) {
   if(sscanf(metadata,"TRACK:%u TYPE:%31s SUBTYPE:%31s FRAMES:%u",&number,type,subtype,&frames)!=4)continue;
   printf("{\"track\":%u,\"type\":\"%s\",\"frames\":%u,\"containerStartFrame\":%llu}\n",number,type,frames,(unsigned long long)start_frame);
   if(!strcmp(type,"MODE1_RAW")) {
+#if DE_WINDOWS
    wchar_t destination[32768];if(swprintf(destination,32768,L"%ls\\track%02u-mode1.bin",argv[2],number)<0){result=2;break;}
-   FILE *out=_wfopen(destination,L"wbx");if(!out){fprintf(stderr,"cannot create new track output\n");result=2;break;}
+   FILE *out=_wfopen(destination,L"wbx");
+#else
+   char destination[32768];if(snprintf(destination,sizeof(destination),"%s/track%02u-mode1.bin",argv[2],number)<0){result=2;break;}
+   FILE *out=fopen(destination,"wbx");
+#endif
+   if(!out){fprintf(stderr,"cannot create new track output\n");result=2;break;}
    unsigned valid=0,blank=0;
    for(unsigned frame=0;frame<frames;frame++) {
     uint64_t position=(start_frame+frame)*2448;uint32_t block=(uint32_t)(position/header->hunkbytes),within=(uint32_t)(position%header->hunkbytes);

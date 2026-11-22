@@ -2,17 +2,21 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <wchar.h>
+#include "de_portable.h"
 
 typedef struct de_disc { FILE *file; chd_file *chd; } de_disc;
-#define API __declspec(dllexport)
+#define API DE_EXPORT
 
-API int de_open(const wchar_t *path, de_disc **result) {
+API int de_open(const de_path_char *path, de_disc **result) {
     if (!path || !result) return CHDERR_INVALID_PARAMETER;
     *result = NULL;
     de_disc *disc = calloc(1, sizeof(*disc));
     if (!disc) return CHDERR_OUT_OF_MEMORY;
+#if DE_WINDOWS
     disc->file = _wfopen(path, L"rb");
+#else
+    disc->file = fopen(path, "rb");
+#endif
     if (!disc->file) { free(disc); return CHDERR_FILE_NOT_FOUND; }
     chd_error error = chd_open_file(disc->file, CHD_OPEN_READ, NULL, &disc->chd);
     if (error != CHDERR_NONE) { fclose(disc->file); free(disc); return error; }

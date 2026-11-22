@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Dungeon Explorer
+GenericName=PC Engine Preservation
+Comment=Native PC Engine games with SDL2 video and audio
+Exec=dungeon-explorer --media %f
+Icon=dungeon-explorer
+Categories=Game;Emulator;
+Terminal=false
+MimeType=application/x-chd;

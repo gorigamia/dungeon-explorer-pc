@@ -1,0 +1,10 @@
+*.sh text eol=lf
+AppRun text eol=lf
+*.desktop text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.xml text eol=lf

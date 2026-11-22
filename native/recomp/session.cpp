@@ -1,4 +1,5 @@
 #include "machine.hpp"
+#include "../de_portable.h"
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -8,13 +9,13 @@ namespace image {
 #include "translated.hpp"
 }
 #include "de1_ram.hpp"
-#define API extern "C" __declspec(dllexport)
+#define API extern "C" DE_EXPORT
 struct FrameInfo {uint32_t width,height;uint64_t frames,clocks,instructions;uint32_t audio_count;};
 struct Session {de::Machine machine;de::Cpu cpu;std::string error;bool stopped=false;};
 static thread_local std::string create_error;
-API Session* de_runtime_open(const wchar_t* path){
+API Session* de_runtime_open(const de_path_char* path){
     try{
-        auto session=std::make_unique<Session>();std::ifstream input(std::filesystem::path(path),std::ios::binary);
+        auto session=std::make_unique<Session>();std::ifstream input(de_path_of(path),std::ios::binary);
         if(!input)throw std::runtime_error("Cannot open game media.");
         session->machine.rom.assign(std::istreambuf_iterator<char>(input),{});
         if(session->machine.rom.size()!=image::expected_size||de::fingerprint(session->machine.rom)!=image::expected_fingerprint)throw std::runtime_error("This native build requires the analyzed Dungeon Explorer USA revision.");

@@ -1,19 +1,20 @@
 #pragma once
 #include "cd_registers.hpp"
+#include "../de_portable.h"
 #include <vector>
 #include <string>
 #include <cstring>
 #include <cstdio>
 #include <stdexcept>
 extern "C" {
-__declspec(dllimport) int de_open(const wchar_t*,void**);
-__declspec(dllimport) void de_close(void*);
-__declspec(dllimport) uint32_t de_hunk_bytes(void*);
-__declspec(dllimport) uint32_t de_unit_bytes(void*);
-__declspec(dllimport) uint64_t de_logical_bytes(void*);
-__declspec(dllimport) int de_metadata(void*,uint32_t,char*,uint32_t);
-__declspec(dllimport) int de_read(void*,uint32_t,uint8_t*,uint32_t);
-__declspec(dllimport) void de_raw_sha1(void*,uint8_t*);
+ DE_IMPORT int de_open(const de_path_char*,void**);
+ DE_IMPORT void de_close(void*);
+ DE_IMPORT uint32_t de_hunk_bytes(void*);
+ DE_IMPORT uint32_t de_unit_bytes(void*);
+ DE_IMPORT uint64_t de_logical_bytes(void*);
+ DE_IMPORT int de_metadata(void*,uint32_t,char*,uint32_t);
+ DE_IMPORT int de_read(void*,uint32_t,uint8_t*,uint32_t);
+ DE_IMPORT void de_raw_sha1(void*,uint8_t*);
 }
 namespace de {
 class DiscImage {
@@ -21,7 +22,7 @@ class DiscImage {
  void* handle=nullptr;std::vector<Track> tracks;std::vector<uint8_t> buffer;uint32_t cached=UINT32_MAX;
 public:
  std::vector<CdRegisters::Track> toc;uint32_t leadout=0;std::array<uint8_t,20> sha1{};
- explicit DiscImage(const wchar_t* path){
+  explicit DiscImage(const de_path_char* path){
   if(de_open(path,&handle)!=0)throw std::runtime_error("Cannot open CHD disc");
   try{
    unsigned hunk=de_hunk_bytes(handle);if(de_unit_bytes(handle)!=2448||!hunk||hunk>524288||hunk%2448)throw std::runtime_error("Unsupported CHD CD geometry");buffer.resize(hunk);de_raw_sha1(handle,sha1.data());
