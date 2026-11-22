@@ -1,0 +1,6 @@
+step 360 0
+step 5 8
+step 535 0
+step 5 8
+step 295 0
+capture local/de2-session-checks/menu.ppm

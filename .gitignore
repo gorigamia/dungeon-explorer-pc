@@ -1,0 +1,8 @@
+node_modules/
+local/
+.cortexkit/
+*.pce
+*.chd
+*.bin
+*.iso
+*.zip

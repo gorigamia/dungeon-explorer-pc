@@ -1,0 +1,32 @@
+step 360 0
+step 5 8
+step 35 0
+step 5 1
+step 45 0
+step 5 8
+step 45 0
+step 5 1
+step 395 0
+step 5 1
+step 120 0
+step 60 8
+step 120 0
+step 5 1
+step 60 0
+step 5 1
+step 120 0
+capture local/session-validation/fighter.ppm
+step 210 64
+step 120 0
+capture local/session-validation/outside.ppm
+step 120 128
+step 150 16
+step 75 32
+step 420 16
+capture local/session-validation/castle.ppm
+step 30 128
+step 300 16
+step 30 32
+step 180 16
+step 180 0
+capture local/session-validation/king.ppm

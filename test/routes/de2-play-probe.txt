@@ -1,0 +1,29 @@
+step 360 0
+step 5 8
+step 535 0
+step 5 8
+step 295 0
+step 5 1
+step 120 0
+step 5 1
+step 120 0
+step 5 1
+step 120 0
+step 5 1
+step 120 0
+step 5 1
+step 420 0
+step 5 1
+step 60 0
+step 5 8
+step 300 0
+capture local/de2-session-checks/ingame.ppm
+step 1200 0
+capture local/de2-session-checks/intro-later.ppm
+step 5 8
+step 300 0
+capture local/de2-session-checks/world.ppm
+step 12000 0
+capture local/de2-session-checks/after-intro.ppm
+step 60 32
+capture local/de2-session-checks/after-right.ppm
