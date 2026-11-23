@@ -1,3 +1,5 @@
+![Dungeon Explorer and Dungeon Explorer II — original-era logos](assets/branding/games-banner.svg)
+
 # Dungeon Explorer — PC
 
 A Windows preservation project for **Dungeon Explorer** (HuCard) and **Dungeon Explorer II** (PC Engine Super CD-ROM²), with a shared single-window interface and experimental native runtimes.
@@ -154,3 +156,13 @@ Preferences and diagnostic data are stored locally under the application's `loca
 - [Media findings](docs/MEDIA-FINDINGS.md)
 - [Project design and development stages](docs/PROJECT.md)
 - [Physical-media and controller artwork sources](assets/media/SOURCES.md)
+
+## Original-era identities
+
+<p align="center">
+  <img src="assets/branding/nec-classic.svg" alt="Classic NEC logo from the original PC Engine era" height="72" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="assets/branding/hudson-soft-period.svg" alt="Hudson Group / Hudson Soft original bee logo, as printed on the Dungeon Explorer II cover" height="72" />
+</p>
+
+The classic NEC mark represents the original PC Engine era. The Hudson Group / Hudson Soft mark is shown directly from the original Dungeon Explorer II cover scan. These historical identities identify the original companies; this independent preservation project is not endorsed by them. [Logo and artwork sources](assets/branding/SOURCES.md).
