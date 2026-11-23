@@ -1,63 +1,156 @@
 # Dungeon Explorer — PC
 
-Projeto para preservar Dungeon Explorer I (HuCard) e II (PC Engine CD) em uma aplicação Windows com janela única.
+A Windows preservation project for **Dungeon Explorer** (HuCard) and **Dungeon Explorer II** (PC Engine Super CD-ROM²), with a shared single-window interface and experimental native runtimes.
 
-**Estado atual:** aplicação Windows com biblioteca visual, fotos das mídias, inspeção real e leitor CHD. Dungeon Explorer I USA já executa código recompilado com imagem e áudio na mesma janela; a jogabilidade completa ainda não foi validada. Dungeon Explorer II continua sem execução jogável. ROMs e BIOS não estão no código-fonte. Fontes dos scans estão em `assets/media/SOURCES.md`.
+The project uses ahead-of-time translation from HuC6280 code to C++/x64, together with hardware services for video, sound, input and CD access. It does not integrate an emulator core. ROMs, BIOS files and locally generated game code are not included in this repository.
 
-## Aplicação Windows
+## Current status
 
-O executável local fica em `local/app/DungeonExplorer.exe`. Compilar com Windows PowerShell/PowerShell e .NET Framework 4.8 instalado:
+**Development snapshot: November 22, 2026. This is a work in progress, not a finished release.**
+
+| Component | Verified behavior | Remaining work |
+| --- | --- | --- |
+| Dungeon Explorer I — USA | Native video and stereo PSG audio. Tested Fighter selection, leaving the tavern, movement in all four directions, opening/closing the submenu, and reaching the king. | A complete playthrough, multiplayer and long-session compatibility have not been validated. |
+| Dungeon Explorer II — USA | Real boot through the analyzed USA Super System Card 3.0 BIOS, disc loading, title/menu screens, character selection, introduction with ADPCM/CD-DA audio, and rendering of the initial room. | **Not yet playable:** the character does not respond to movement in the current initial-room test. Investigation of the execution/interrupt wait is ongoing. |
+| Windows interface | Game library, media selection, BIOS selection, file inspection, progress/log display, settings and control remapping. | Some game audio/video settings, turbo and savestates are unfinished. |
+
+The CD interface now preserves an active transfer when software acknowledges interrupts through the selection port, and clears the transfer-complete interrupt when the message phase releases the bus. The hardware regression tests pass; this fix alone does **not** resolve the II's initial-room input issue.
+
+## Interface screenshots
+
+These images were rendered from the application's actual WPF interface and controls. They are not design mockups. The current interface is in Portuguese; this README and its captions are in English. Media paths are left blank in the setup captures.
+
+### Game library and media setup
+
+![Game library with physical media artwork](assets/screenshots/ui-library.png)
+
+| Dungeon Explorer I: choose a HuCard ROM | Dungeon Explorer II: choose a disc image and BIOS |
+| --- | --- |
+| ![HuCard ROM selection screen](assets/screenshots/ui-rom-selection.png) | ![CD image and BIOS selection screen](assets/screenshots/ui-disc-bios-selection.png) |
+
+Select a game, choose your local media, and run **Inspecionar mídia** (Inspect media). Inspection reads the files, reports hashes and progress, and logs the results. **Continuar** (Continue) becomes available when the frontend recognizes the supported media and the corresponding native runtime is installed.
+
+### Audio and video settings
+
+| Audio settings | Video settings |
+| --- | --- |
+| ![Notification audio device and volume settings](assets/screenshots/ui-audio-settings.png) | ![Window size and borderless fullscreen settings](assets/screenshots/ui-video-settings.png) |
+
+The current audio page controls interface notifications and their output device/volume. The games already produce audio through the native runtimes, but complete game audio controls are still pending. The video page currently provides window sizing, borderless fullscreen and reduced-motion preferences; additional game presentation options remain unfinished.
+
+### Keyboard and controller mapping
+
+![Original PC Engine controller diagram and input mapping](assets/screenshots/ui-controller-mapping.png)
+
+- Photo of the original NEC PI-PD001 controller with game-specific button explanations.
+- Keyboard, gamepad buttons, D-pad and analog-direction mapping.
+- Separate profiles for each game and player, with up to five player profiles.
+- Live input indicators, binding capture, cancellation and conflict handling.
+- SDL2 device detection and connection notifications for supported USB/wireless controllers.
+
+Profile support and controller detection do not imply that multiplayer has been validated in either game.
+
+## Native runtime screenshots
+
+These are real frames captured from the project's native runtimes. The display versions use nearest-neighbor scaling at 1280 × 960 with a 4:3 presentation. The source captures are preserved in [assets/screenshots/native](assets/screenshots/native).
+
+### Dungeon Explorer I
+
+| Tavern | Outdoor exploration |
+| --- | --- |
+| ![Dungeon Explorer I: Fighter in the tavern](assets/screenshots/dungeon-explorer-1-taverna.png) | ![Dungeon Explorer I: outdoor exploration](assets/screenshots/dungeon-explorer-1-exploracao.png) |
+
+![Dungeon Explorer I: meeting the king](assets/screenshots/dungeon-explorer-1-rei.png)
+
+The I captures were reproduced by a native session that reached frame 3,210 and executed more than 56 million guest instructions while producing audio. This validates the shown route, not the entire game.
+
+### Dungeon Explorer II
+
+| Character selection | Introduction |
+| --- | --- |
+| ![Dungeon Explorer II: Fighter Alex selection](assets/screenshots/dungeon-explorer-2-selecao.png) | ![Dungeon Explorer II: introduction scene](assets/screenshots/dungeon-explorer-2-introducao.png) |
+
+![Dungeon Explorer II: initial room rendered by the native runtime](assets/screenshots/dungeon-explorer-2-sala-inicial.png)
+
+**The II screenshot demonstrates rendering of the initial room, not working gameplay.** The current test reaches this room with audio, but movement remains blocked. Missing AOT variants and unsupported hardware operations stop explicitly rather than falling back to an interpreter.
+
+## Using a prepared local build
+
+Run `local/app/DungeonExplorer.exe` from a prepared development build. Experimental II builds may be staged separately; for example, the most recent CD-handshake test DLL is in `local/de2-handshake/` and is not automatically installed into the main application.
+
+1. Select Dungeon Explorer I or II in the library.
+2. Choose your own local ROM or disc image. For II, also choose the BIOS.
+3. Inspect the media and review the log.
+4. If the supported revision and runtime are available, select Continue.
+5. Use **Esc** for settings and **F11** for borderless fullscreen. **Enter** maps to Run by default, including starting from the CD BIOS/title screen.
+
+Default keyboard mappings are arrow keys for movement, **X** for Button I, **Z** for Button II, **Right Shift** for Select, and **Enter** for Run. Bindings can be changed in the Controls page. A configured controller menu binding uses a 0.7-second hold.
+
+### Supported media and BIOS
+
+- **I native runtime:** the analyzed USA `.pce` revision.
+- **II native runtime:** the analyzed USA CHD and **USA Super System Card 3.0** BIOS. The native build verifies the media/BIOS against its analyzed inputs.
+- **Inspection:** HuCard files, CUE-referenced tracks and CHD inspection through the native reader. Successful inspection does not automatically mean a revision is supported by a runtime.
+- Japanese media and CUE inspection are not equivalent to native execution support for the current USA II build.
+
+Original media files are read locally. The II runtime implements a 2 KiB backup-memory file with atomic replacement. In-game save/load behavior still needs further validation; savestates are not available.
+
+## Building
+
+The local development setup uses Windows x64, .NET Framework 4.8, PowerShell, Node.js 22+ for the analysis tools, and Clang/CMake for native components.
+
+### Windows interface
 
 ```powershell
+.\setup-input.ps1
 .\build.ps1
 .\test-desktop.ps1
-.\test-desktop.ps1 -RealMedia
 ```
 
-Funciona nesta etapa:
+`setup-input.ps1` downloads the official SDL2 2.32.10 x64 runtime and verifies its SHA-256. The UI build embeds the physical-media/controller artwork and copies the SDL2 runtime and license. Building the interface alone does not generate the game runtimes.
 
-- Janela única, seleção dos dois títulos e caminhos de mídia/BIOS.
-- Fotos reais da HuCard USA, capa USA e CD japonês, também usadas na animação de leitura.
-- Interface proporcional ao tamanho da janela, com DPI por monitor. Testes de layout WPF em 1360×768, 1920×1080, 3840×2160, 3440×1440 e 880×600.
-- Leitura em segundo plano, cancelamento, hashes, log e porcentagem por bytes processados.
-- ESC abre configurações; F11 alterna a janela maximizada sem bordas.
-- Saída e volume das notificações, teste de som, redução de movimento e preferências locais.
-- Detecção e nomes via SDL2, com fallback Windows Multimedia, incluindo controles USB e sem fio reconhecidos pelo sistema.
-- Aba Controles com foto do NEC PI-PD001 e esquema das funções. Remapeamento de teclado, botões, direcional e analógicos, teste visual e perfis por jogo/jogador. Captura com cancelamento/timeout e resolução de conflitos.
+### Native game runtimes
 
-Continuar está disponível para a revisão USA suportada do I, com imagem, áudio e entradas configuradas. Foram testados seleção do Fighter, saída da taverna, quatro direções e submenu; a partida completa ainda exige validação. O runtime experimental do II já passa pelo boot real da BIOS USA 3.0, menus, seleção de personagem e entrada na introdução. A transição para a partida segue em desenvolvimento; veja `docs/NATIVE-RUNTIME.md`. Turbo, savestates e ajustes completos de áudio permanecem pendentes.
+The runtime build scripts require AOT headers generated locally from the analyzed, user-supplied media. These headers stay under `local/` and are not distributed in the source repository.
 
-Para preparar a dependência de entrada em outro checkout: `./setup-input.ps1` baixa SDL2 2.32.10 x64 da distribuição oficial e confere SHA-256 antes de extrair. O build copia a DLL, README e licença para a pasta local da aplicação. Detalhes em `docs/CONTROLS.md`.
+```powershell
+# Requires the prepared local AOT headers for the respective title.
+.\build-runtime.ps1
+.\build-de2-runtime.ps1 -OutputDirectory local/de2-session-checks -Optimization 0
+```
 
-## Leitor CHD nativo
+The II diagnostic workflow collects and translates known RAM overlays. See [native runtime notes](docs/NATIVE-RUNTIME.md) for the implementation background; the status table above records the latest validation outcome.
 
-O build local inclui `de_media.dll`, baseado no [libchdr](https://github.com/rtissera/libchdr), commit `47d794151b2b64f6aba60304e6480f4f5a2bc24b`. Para reconstruir, disponibilize esse checkout em `local/vendor/libchdr`, instale CMake e LLVM-MinGW e execute:
+### CHD reader
+
+`de_media.dll` uses [libchdr](https://github.com/rtissera/libchdr), pinned to commit `47d794151b2b64f6aba60304e6480f4f5a2bc24b`. With that checkout available at `local/vendor/libchdr` and the native toolchain installed:
 
 ```powershell
 .\build-native.ps1
 ```
 
-O leitor descomprime todos os blocos e compara o SHA-1 dos dados com o cabeçalho. Os CDs USA e Japão fornecidos passaram nessa verificação. Isso não autentica o título em um catálogo externo nem comprova execução correta. Sem a DLL, a interface informa que a inspeção CHD se limita ao contêiner/cabeçalho.
+The reader decompresses the tracks and verifies their data against the SHA-1 declared in the CHD header. This is an integrity check, not independent catalog authentication or proof of game compatibility.
 
-Preferências ficam em `local/app/local/user/settings.json`, com backup na gravação. BIOS extraídas permanecem apenas na árvore local de desenvolvimento; o build local não é um pacote de distribuição.
-
-## Inspecionar a mídia
-
-Requer Node.js 22 ou superior. Não requer instalar pacotes.
+## Validation and media tools
 
 ```powershell
-node tools/inspect-media.mjs --game 1 --media "D:\Jogos\Dungeon Explorer.pce"
-node tools/inspect-media.mjs --game 2 --media "D:\Jogos\Dungeon Explorer II.cue" --bios "D:\Jogos\syscard3.pce"
+.\test-boot.ps1
 node --test
-node tools/inventory.mjs "E:\ROMS\PCE" local/media-inventory.json
+.\test-desktop.ps1
+
+# Optional inspection of your own media:
+node tools/inspect-media.mjs --game 1 --media "D:\Games\Dungeon Explorer.pce"
+node tools/inspect-media.mjs --game 2 --media "D:\Games\Dungeon Explorer II.cue" --bios "D:\Games\syscard3.pce"
 ```
 
-A saída JSON por linha informa arquivos, bytes lidos, progresso e SHA-256. O processo somente lê a mídia. Validação estrutural não identifica o título, região, revisão ou compatibilidade da BIOS: isso exige comparar hashes com referências verificadas e analisar o conteúdo.
+Hardware regressions cover CPU behavior, video, CD transfers, ADPCM, CD-DA and the CD bus handshake. AOT tests check translated code and reject unknown/changed RAM code. WPF layout checks cover 1360 × 768, 1080p, 4K, ultrawide and compact windows. Passing these tests does not establish full game compatibility.
 
-O comando separado `inventory.mjs` inventaria ROMs e BIOS e lê cabeçalhos CHD v5. Não descomprime as faixas nem habilita CHD no inspetor CUE. Relatórios e BIOS extraídas ficam em `local/`, ignorado pelo Git.
+Preferences and diagnostic data are stored locally under the application's `local/user/` directory. ROMs, BIOS files, generated AOT headers, extracted tracks and build outputs remain under the Git-ignored `local/` tree.
 
-Veja [o projeto da experiência e as etapas técnicas](docs/PROJECT.md).
+## Project references
 
-## Recompilação nativa experimental
-
-O tradutor AOT HuC6280 → C++/x64 já produz imagem e áudio do I. O II permanece em diagnósticos de BIOS/IPL. Estado, comandos e limitações em [NATIVE-RUNTIME.md](docs/NATIVE-RUNTIME.md).
+- [Controls and input implementation](docs/CONTROLS.md)
+- [Native runtime implementation notes](docs/NATIVE-RUNTIME.md)
+- [Media findings](docs/MEDIA-FINDINGS.md)
+- [Project design and development stages](docs/PROJECT.md)
+- [Physical-media and controller artwork sources](assets/media/SOURCES.md)
